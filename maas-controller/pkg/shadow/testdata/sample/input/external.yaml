@@ -1,0 +1,44 @@
+apiVersion: inference.opendatahub.io/v1alpha1
+kind: ExternalProvider
+metadata:
+  name: openai
+  namespace: llm
+spec:
+  provider: openai
+  endpoint: api.openai.com
+  auth:
+    type: apikey
+    secretRef:
+      name: openai-api-key
+  config:
+    organization: org-example
+---
+apiVersion: inference.opendatahub.io/v1alpha1
+kind: ExternalModel
+metadata:
+  name: gpt-4o
+  namespace: llm
+spec:
+  modelName: gpt-4o
+  externalProviderRefs:
+    - ref:
+        name: openai
+      targetModel: gpt-4o
+      apiFormat: openai-chat
+      path: /v1/chat/completions
+      config:
+        region: us-east-1
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: ExternalModel
+metadata:
+  name: claude
+  namespace: llm
+  annotations:
+    maas.opendatahub.io/port: "8443"
+spec:
+  provider: anthropic
+  targetModel: claude-sonnet-4-5-20250929
+  endpoint: api.anthropic.com
+  credentialRef:
+    name: anthropic-key

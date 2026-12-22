@@ -1,0 +1,135 @@
+{
+  "tenant_id": "tenant-a",
+  "instance_id": "shadow-adapter",
+  "input_files": [
+    "access.yaml",
+    "model.yaml"
+  ],
+  "source_counts": {
+    "maas.opendatahub.io/v1alpha1/MaaSAuthPolicy": 1,
+    "maas.opendatahub.io/v1alpha1/MaaSModelRef": 1,
+    "maas.opendatahub.io/v1alpha1/MaaSSubscription": 2
+  },
+  "secret_handling": "Kubernetes Secret references are mapped to env/file references only. Secret data is never read; no plaintext, hashes, or secret values are emitted.",
+  "notes": [
+    "A Model.auth_policy is set only when exactly one MaaSAuthPolicy references that model. Multiple policies keep the MaaS any-policy-grant semantics.",
+    "Local-model upstreams use MaaSModelRef endpointOverride or status.endpoint. Those values can be gateway-facing URLs, so they are shadow comparison data, not a production routing recommendation.",
+    "MaaS status is runtime state. Only spec mapping plus status.resolvedModelAlias, status.resolvedTenantRef, status.endpoint, status.httpRouteHostnames, and status.rateLimitIdentity are consumed.",
+    "MaaSSubscription.auth_policy is intentionally left unset. MaaSAuthPolicy grants apply as a union; setting one subscription policy would over-constrain models covered by different policies.",
+    "This CR-only adapter emits no API keys. Key-ledger migration and live key-validation parity require separate copied/synthetic ledger fixtures.",
+    "metadata.namespace and metadata.name are preserved in resource IDs. Other labels and annotations are not copied, except the documented port/TLS annotations used to build endpoints."
+  ],
+  "resources": [
+    {
+      "source": {
+        "apiVersion": "maas.opendatahub.io/v1alpha1",
+        "kind": "MaaSAuthPolicy",
+        "namespace": "tenant-a",
+        "name": "shared-access",
+        "file": "access.yaml"
+      },
+      "targets": [
+        {
+          "kind": "auth_policy",
+          "id": "tenant-a/shared-access"
+        }
+      ]
+    },
+    {
+      "source": {
+        "apiVersion": "maas.opendatahub.io/v1alpha1",
+        "kind": "MaaSModelRef",
+        "namespace": "llm",
+        "name": "shared-model",
+        "file": "model.yaml"
+      },
+      "targets": [
+        {
+          "kind": "auth_policy",
+          "id": "tenant-a/shared-access"
+        },
+        {
+          "kind": "model",
+          "id": "llm/shared-model"
+        },
+        {
+          "kind": "upstream",
+          "id": "llm/shared-backend"
+        }
+      ]
+    },
+    {
+      "source": {
+        "apiVersion": "maas.opendatahub.io/v1alpha1",
+        "kind": "MaaSSubscription",
+        "namespace": "tenant-a",
+        "name": "sub-a",
+        "file": "access.yaml"
+      },
+      "targets": [
+        {
+          "kind": "subscription",
+          "id": "tenant-a/sub-a"
+        }
+      ]
+    },
+    {
+      "source": {
+        "apiVersion": "maas.opendatahub.io/v1alpha1",
+        "kind": "MaaSSubscription",
+        "namespace": "tenant-a",
+        "name": "sub-b",
+        "file": "access.yaml"
+      },
+      "targets": [
+        {
+          "kind": "subscription",
+          "id": "tenant-a/sub-b"
+        }
+      ]
+    }
+  ],
+  "unsupported": [
+    {
+      "source": {
+        "apiVersion": "maas.opendatahub.io/v1alpha1",
+        "kind": "MaaSModelRef",
+        "namespace": "llm",
+        "name": "shared-model",
+        "file": "model.yaml"
+      },
+      "field": "status.endpoint.path",
+      "reason": "the ResourceSet upstream endpoint has no path field",
+      "value": "/llm/shared-model"
+    },
+    {
+      "source": {
+        "apiVersion": "maas.opendatahub.io/v1alpha1",
+        "kind": "MaaSSubscription",
+        "namespace": "tenant-a",
+        "name": "sub-a",
+        "file": "access.yaml"
+      },
+      "field": "spec.modelRefs[0].tokenRateLimits",
+      "reason": "token rate limits are not enforced or represented in the PoC ResourceSet; preserved here only",
+      "value": [
+        {
+          "limit": 10,
+          "window": "1m"
+        }
+      ]
+    },
+    {
+      "source": {
+        "apiVersion": "maas.opendatahub.io/v1alpha1",
+        "kind": "MaaSSubscription",
+        "namespace": "tenant-a",
+        "name": "sub-b",
+        "file": "access.yaml"
+      },
+      "field": "spec.modelRefs[0].unlimited",
+      "reason": "unlimited token access has no explicit ResourceSet field; the PoC does not enforce token budgets",
+      "value": true
+    }
+  ]
+}

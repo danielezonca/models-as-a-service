@@ -1,0 +1,25 @@
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSModelRef
+metadata:
+  name: model-a
+  namespace: llm
+spec:
+  modelRef:
+    kind: LLMInferenceService
+    name: model-a
+status:
+  phase: Ready
+  endpoint: https://gateway.example.com/llm/model-a
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSModelRef
+metadata:
+  name: model-b
+  namespace: llm
+spec:
+  modelRef:
+    kind: LLMInferenceService
+    name: model-b
+status:
+  phase: Ready
+  endpoint: https://gateway.example.com/llm/model-b

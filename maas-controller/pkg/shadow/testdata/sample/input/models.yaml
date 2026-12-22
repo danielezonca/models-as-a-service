@@ -1,0 +1,49 @@
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSModelRef
+metadata:
+  name: qwen3
+  namespace: llm
+spec:
+  modelRef:
+    kind: LLMInferenceService
+    name: qwen3
+  tenantRef: tenant-a
+status:
+  phase: Ready
+  endpoint: https://gateway.example.com/llm/qwen3
+  httpRouteHostnames:
+    - gateway.example.com
+  resolvedModelAlias: publishers/llm/models/Qwen/Qwen3-0.6B
+  resolvedTenantRef: tenant-a
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSModelRef
+metadata:
+  name: gpt-4o
+  namespace: llm
+spec:
+  modelRef:
+    kind: ExternalModel
+    name: gpt-4o
+  tenantRef: tenant-a
+status:
+  phase: Ready
+  endpoint: https://gateway.example.com/llm/gpt-4o
+  resolvedModelAlias: gpt-4o
+  resolvedTenantRef: tenant-a
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSModelRef
+metadata:
+  name: claude
+  namespace: llm
+spec:
+  modelRef:
+    kind: ExternalModel
+    name: claude
+  tenantRef: tenant-a
+status:
+  phase: Ready
+  endpoint: https://gateway.example.com/llm/claude
+  resolvedModelAlias: claude-sonnet-4-5
+  resolvedTenantRef: tenant-a

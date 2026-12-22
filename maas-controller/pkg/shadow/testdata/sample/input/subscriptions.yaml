@@ -1,0 +1,54 @@
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSSubscription
+metadata:
+  name: all-models
+  namespace: models-as-a-service
+spec:
+  owner:
+    users:
+      - alice
+    groups:
+      - name: ml
+  modelRefs:
+    - name: qwen3
+      namespace: llm
+      tokenRateLimits:
+        - limit: 1000
+          window: 1m
+    - name: gpt-4o
+      namespace: llm
+      unlimited: true
+    - name: claude
+      namespace: llm
+      tokenRateLimits:
+        - limit: 500
+          window: 1h
+      billingRate:
+        perToken: "0.000001"
+  tokenMetadata:
+    organizationId: org-example
+    costCenter: cc-42
+    labels:
+      environment: test
+  priority: 10
+  rateLimitIdentity: short
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSSubscription
+metadata:
+  name: shared-qwen
+  namespace: models-as-a-service
+spec:
+  owner:
+    groups:
+      - name: ml
+  modelRefs:
+    - name: qwen3
+      namespace: llm
+      tokenRateLimits:
+        - limit: 100
+          window: 1m
+  priority: 5
+  tokenMetadata:
+    labels:
+      tier: shared

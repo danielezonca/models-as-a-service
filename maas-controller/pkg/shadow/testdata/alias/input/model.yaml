@@ -1,0 +1,50 @@
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSModelRef
+metadata:
+  name: alias-ref
+  namespace: llm
+spec:
+  modelRef:
+    kind: LLMInferenceService
+    name: backend-model
+status:
+  phase: Ready
+  endpoint: https://gateway.example.com/llm/alias-ref
+  resolvedModelAlias: publishers/llm/models/alias/model-x
+---
+apiVersion: inference.opendatahub.io/v1alpha1
+kind: ExternalProvider
+metadata:
+  name: openai
+  namespace: llm
+spec:
+  provider: openai
+  endpoint: api.openai.com
+  auth:
+    type: apikey
+    secretRef:
+      name: openai-api-key
+---
+apiVersion: inference.opendatahub.io/v1alpha1
+kind: ExternalModel
+metadata:
+  name: external-alias
+  namespace: llm
+spec:
+  modelName: client-facing-name
+  externalProviderRefs:
+    - ref:
+        name: openai
+      targetModel: provider/model-x
+      apiFormat: openai-chat
+      path: /v1/chat/completions
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSModelRef
+metadata:
+  name: alias-external
+  namespace: llm
+spec:
+  modelRef:
+    kind: ExternalModel
+    name: external-alias

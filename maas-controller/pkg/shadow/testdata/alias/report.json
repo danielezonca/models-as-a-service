@@ -1,0 +1,131 @@
+{
+  "tenant_id": "tenant-a",
+  "instance_id": "shadow-adapter",
+  "input_files": [
+    "model.yaml"
+  ],
+  "source_counts": {
+    "inference.opendatahub.io/v1alpha1/ExternalModel": 1,
+    "inference.opendatahub.io/v1alpha1/ExternalProvider": 1,
+    "maas.opendatahub.io/v1alpha1/MaaSModelRef": 2
+  },
+  "secret_handling": "Kubernetes Secret references are mapped to env/file references only. Secret data is never read; no plaintext, hashes, or secret values are emitted.",
+  "notes": [
+    "A Model.auth_policy is set only when exactly one MaaSAuthPolicy references that model. Multiple policies keep the MaaS any-policy-grant semantics.",
+    "Local-model upstreams use MaaSModelRef endpointOverride or status.endpoint. Those values can be gateway-facing URLs, so they are shadow comparison data, not a production routing recommendation.",
+    "MaaS status is runtime state. Only spec mapping plus status.resolvedModelAlias, status.resolvedTenantRef, status.endpoint, status.httpRouteHostnames, and status.rateLimitIdentity are consumed.",
+    "MaaSSubscription.auth_policy is intentionally left unset. MaaSAuthPolicy grants apply as a union; setting one subscription policy would over-constrain models covered by different policies.",
+    "This CR-only adapter emits no API keys. Key-ledger migration and live key-validation parity require separate copied/synthetic ledger fixtures.",
+    "metadata.namespace and metadata.name are preserved in resource IDs. Other labels and annotations are not copied, except the documented port/TLS annotations used to build endpoints."
+  ],
+  "resources": [
+    {
+      "source": {
+        "apiVersion": "inference.opendatahub.io/v1alpha1",
+        "kind": "ExternalModel",
+        "namespace": "llm",
+        "name": "external-alias",
+        "file": "model.yaml"
+      },
+      "targets": [
+        {
+          "kind": "upstream",
+          "id": "llm/openai"
+        },
+        {
+          "kind": "upstream_credential",
+          "id": "llm/openai-api-key"
+        }
+      ]
+    },
+    {
+      "source": {
+        "apiVersion": "inference.opendatahub.io/v1alpha1",
+        "kind": "ExternalProvider",
+        "namespace": "llm",
+        "name": "openai",
+        "file": "model.yaml"
+      },
+      "targets": [
+        {
+          "kind": "upstream",
+          "id": "llm/openai"
+        },
+        {
+          "kind": "upstream_credential",
+          "id": "llm/openai-api-key"
+        }
+      ]
+    },
+    {
+      "source": {
+        "apiVersion": "maas.opendatahub.io/v1alpha1",
+        "kind": "MaaSModelRef",
+        "namespace": "llm",
+        "name": "alias-external",
+        "file": "model.yaml"
+      },
+      "targets": [
+        {
+          "kind": "model",
+          "id": "llm/alias-external"
+        },
+        {
+          "kind": "upstream",
+          "id": "llm/openai"
+        }
+      ],
+      "notes": [
+        "no MaaSAuthPolicy references this model; Praxis will deny access until a policy grants it"
+      ]
+    },
+    {
+      "source": {
+        "apiVersion": "maas.opendatahub.io/v1alpha1",
+        "kind": "MaaSModelRef",
+        "namespace": "llm",
+        "name": "alias-ref",
+        "file": "model.yaml"
+      },
+      "targets": [
+        {
+          "kind": "model",
+          "id": "llm/alias-ref"
+        },
+        {
+          "kind": "upstream",
+          "id": "llm/backend-model"
+        }
+      ],
+      "notes": [
+        "no MaaSAuthPolicy references this model; Praxis will deny access until a policy grants it"
+      ]
+    }
+  ],
+  "unsupported": [
+    {
+      "source": {
+        "apiVersion": "inference.opendatahub.io/v1alpha1",
+        "kind": "ExternalModel",
+        "namespace": "llm",
+        "name": "external-alias",
+        "file": "model.yaml"
+      },
+      "field": "spec.externalProviderRefs[0].path",
+      "reason": "the ResourceSet upstream endpoint has no request-path field; request path rewriting is not represented",
+      "value": "/v1/chat/completions"
+    },
+    {
+      "source": {
+        "apiVersion": "maas.opendatahub.io/v1alpha1",
+        "kind": "MaaSModelRef",
+        "namespace": "llm",
+        "name": "alias-ref",
+        "file": "model.yaml"
+      },
+      "field": "status.endpoint.path",
+      "reason": "the ResourceSet upstream endpoint has no path field",
+      "value": "/llm/alias-ref"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSSubscription
+metadata:
+  name: sub-a
+  namespace: tenant-a
+spec:
+  owner:
+    users:
+      - alice
+  modelRefs:
+    - name: shared-model
+      namespace: llm
+      tokenRateLimits:
+        - limit: 10
+          window: 1m
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSSubscription
+metadata:
+  name: sub-b
+  namespace: tenant-a
+spec:
+  owner:
+    users:
+      - bob
+  modelRefs:
+    - name: shared-model
+      namespace: llm
+      unlimited: true
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSAuthPolicy
+metadata:
+  name: shared-access
+  namespace: tenant-a
+spec:
+  modelRefs:
+    - name: shared-model
+      namespace: llm
+  subjects:
+    users:
+      - alice
+      - bob

@@ -1,0 +1,12 @@
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSModelRef
+metadata:
+  name: shared-model
+  namespace: llm
+spec:
+  modelRef:
+    kind: LLMInferenceService
+    name: shared-backend
+status:
+  phase: Ready
+  endpoint: https://gateway.example.com/llm/shared-model
